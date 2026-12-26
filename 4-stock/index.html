@@ -1,0 +1,657 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>4-stock B paper trading</title><meta name="robots" content="noindex"><style>:root{--color-fg:#1f1e1d;--color-fg-muted:#6b6a68;--color-bg:#fff;--color-panel:#faf9f7;--color-border-line:#e5e3df;--color-ok:#2e7d4f;--color-warn:#b7791f;--color-bad:#c0392b;
+--font-anthropic-sans:system-ui,-apple-system,'Segoe UI',sans-serif;--font-anthropic-serif:Georgia,serif;--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:17px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:8px;
+--cds-chart-grid:#eee;--cds-chart-axis:#ccc;--cds-chart-reference:#999;--cds-text-secondary:#6b6a68;--cds-surface-popover:#fff;--cds-border:#ddd;--cds-shadow-popover:0 2px 8px rgba(0,0,0,.15)}
+body{margin:0;background:#fff;font-size:14px;color:var(--color-fg);font-family:var(--font-anthropic-sans)} #dash-root{padding:24px;max-width:1280px;margin:0 auto}
+@media (max-width:640px){#dash-root{padding:12px}}
+.site-nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px 24px;border-bottom:1px solid var(--color-border-line);background:var(--color-panel);font-size:13px}
+.site-nav a{color:var(--color-fg);text-decoration:none;padding:3px 0;border-bottom:2px solid transparent}
+.site-nav a.on{border-bottom-color:var(--color-fg);font-weight:600}
+.site-nav .upd{margin-left:auto;color:var(--color-fg-muted)}</style><script src="../d3.min.js"></script><script>
+const DATA={"account":[{"as_of":"2026-12-24","start_date":"2026-12-31","capital":1000000.0,"value":1000000,"cash":1000000,"invested":0,"invested_pct":0.0,"pnl_rs":0,"pnl_pct":0.0,"cagr_pct":null,"days_live":0,"nifty500_return_pct":0.0,"vs_nifty_pp":0.0,"max_drawdown_pct":0.0,"realized_pnl_rs":0,"unrealized_pnl_rs":0,"costs_paid_rs":0,"holdings":0,"max_holdings":4,"closed_trades":0,"win_rate_pct":null,"pending_orders":0,"next_review":"2026-12-31","days_to_review":5,"market_filter":"ON","nifty500":23664.1,"nifty500_200dma":22873.2,"nifty_vs_200dma_pct":3.46,"cutoff_rank":48,"universe":476,"last_review":null}],"backtest_reference":[{"metric":"Backtest CAGR 2011-2026","value":"54.9%","note":"Same rules on B's backtest entries (default B: 46.1% in the same test)"},{"metric":"2011-2018 / 2019-2026","value":"45.2% / 65.5%","note":"Default B: 37.9% / 55.0%"},{"metric":"Start-year test","value":"median 62.7%, worst 35.8%","note":"Started every January 2011-2022; default B worst 46.1%"},{"metric":"Worst drawdown","value":"-46%","note":"Default B -35%"},{"metric":"Losing years","value":"2022 -8%, 2025 -23%, 2026 -3%","note":"2026: default B +76%"},{"metric":"Beat default B","value":"10 of 16 years","note":"Bigger wins and bigger losses"},{"metric":"Worst single trade","value":"-78%","note":"At 1/4 size that costs about 20% of the account"},{"metric":"Realistic expectation","value":"well below the backtest","note":"4 stocks: luck matters more; survivorship bias; before tax"}],"calendar":[{"month":"Dec 2026","review_after_close":"2026-12-31","trade_at_open":"2027-01-01","status":"Upcoming"},{"month":"Jan 2027","review_after_close":"2027-01-29","trade_at_open":"2027-02-01","status":"Upcoming"},{"month":"Feb 2027","review_after_close":"2027-02-26","trade_at_open":"2027-03-01","status":"Upcoming"},{"month":"Mar 2027","review_after_close":"2027-03-31","trade_at_open":"2027-04-01","status":"Upcoming"},{"month":"Apr 2027","review_after_close":"2027-04-30","trade_at_open":"2027-05-03","status":"Upcoming"},{"month":"May 2027","review_after_close":"2027-05-31","trade_at_open":"2027-06-01","status":"Upcoming"},{"month":"Jun 2027","review_after_close":"2027-06-30","trade_at_open":"2027-07-01","status":"Upcoming"},{"month":"Jul 2027","review_after_close":"2027-07-30","trade_at_open":"2027-08-02","status":"Upcoming"},{"month":"Aug 2027","review_after_close":"2027-08-31","trade_at_open":"2027-09-01","status":"Upcoming"},{"month":"Sep 2027","review_after_close":"2027-09-30","trade_at_open":"2027-10-01","status":"Upcoming"},{"month":"Oct 2027","review_after_close":"2027-10-29","trade_at_open":"2027-11-01","status":"Upcoming"},{"month":"Nov 2027","review_after_close":"2027-11-30","trade_at_open":"2027-12-01","status":"Upcoming"},{"month":"Dec 2027","review_after_close":"2027-12-31","trade_at_open":"2028-01-03","status":"Upcoming"}],"closed":[],"equity":[{"date":"2026-12-31","value":1000000.0,"nifty500":1000000.0,"cash":1000000.0,"invested":0,"holdings":0}],"holdings":[],"journal":[{"id":0,"date":"2026-12-21","type":"START","stock":"","shares":null,"price":null,"amount":null,"pnl":null,"detail":"Second paper account opened with Rs 1,000,000: default B's new entries only, at most 4 stocks, each 1/4 of the account (compounding), sold by B's rule. First review on the 2026-12-31 close; first trades at the next open. Default B is not changed.","logged":"2026-12-21T05:24:39+00:00"}],"orders":[],"plan":[],"preview":[{"action":"NONE","stock":"","rank":null,"six_month_return_pct":null,"pct_below_high":null,"why":"Default B would make no new buys today, so this account would not buy anything."}],"watchlist":[],"notes":[]}; const draws={}; const CALC={};
+window.dash={colors:['#2a6fdb','#d9822b','#3a9d5d'],
+ data:(id)=>CALC[id]?{status:'ok',data:CALC[id].fn(...CALC[id].inputs.map(i=>DATA[i]))}:({status:'ok',data:DATA[id]||[]}),
+ draw:(n,fn)=>{if(fn){draws[n]=fn;}else{run(n)}},
+ onData:(f)=>f(),calc:(id,c)=>{CALC[id]=c},setLink:()=>{},params:()=>({}),
+ write:()=>Promise.reject(new Error('read-only')),add:()=>Promise.reject(new Error('read-only'))};
+function run(n){document.querySelectorAll('[data-draw="'+n+'"]').forEach(el=>{try{draws[n](el)}catch(e){console.error(n,e)}})}
+window.addEventListener('load',()=>{Object.keys(draws).forEach(run);document.querySelectorAll('.dash-skeleton').forEach(e=>e.classList.remove('dash-skeleton'))});
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>Object.keys(draws).forEach(run),150)});
+</script></head><body><nav class="site-nav"><a href="../" class="">Default B (15 stocks)</a><a href="../4-stock/" class="on">4-stock B</a><span class="upd">Paper trading only · updated 26 Dec 2026, 14:24 IST</span></nav><div id="dash-root"><meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.pb { container-type: inline-size; display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.pb-head { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.pb-eyebrow { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.pb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.15; }
+.pb-lede { margin: 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.5; }
+.pb-lede b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+
+.pb-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--color-border-line); overflow-x: auto; scrollbar-width: none; }
+.pb-tab { font: inherit; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: 8px 14px; cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+.pb-tab:hover { color: var(--color-fg); }
+.pb-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pb-panel { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.pb-panel[hidden] { display: none; }
+
+.pb-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+@container (max-width: 720px) { .pb-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 340px) { .pb-kpis { grid-template-columns: 1fr; } }
+.pb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.pb-k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 6px; }
+.pb-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: calc(var(--cds-font-size-title) * .9); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-n { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 6px 0 0; font-variant-numeric: tabular-nums; line-height: 1.4; }
+
+.pb-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+.pb-facts h2, .pb-card h2 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.pb-dl { display: grid; grid-template-columns: 1fr auto; gap: 8px var(--cds-gap-md); margin: 0; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pb-dl dt { color: var(--color-fg-muted); }
+.pb-dl dd { margin: 0; text-align: right; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.pb-dl .pb-sm { font-weight: 400; color: var(--color-fg-muted); }
+
+.pb-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: var(--cds-font-weight-medium); border: 1px solid currentColor; line-height: 1.6; white-space: nowrap; }
+.pb-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-md); flex-wrap: wrap; margin-bottom: 4px; }
+.pb-sec-head h2 { margin: 0; }
+.pb-sec-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pb-sec-meta b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.pb-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-md); max-width: 80ch; line-height: 1.45; }
+
+.pb-chartbox { position: relative; min-height: 220px; }
+.pb-chartbox svg { display: block; width: 100%; }
+.pb-chartbox .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.pb-wait { display: flex; align-items: center; justify-content: center; min-height: 120px; border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); text-align: center; padding: var(--cds-pad-md); margin: 0; }
+.pb-wait[hidden] { display: none; }
+.pb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+.pb-legend { display: flex; gap: var(--cds-gap-lg); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+.pb-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+.pb-tablewrap { overflow-x: auto; margin: 0 calc(-1 * var(--cds-pad-lg)); padding: 0 var(--cds-pad-lg); }
+.pb-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.pb-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.pb-table td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: middle; white-space: nowrap; }
+.pb-table tr:last-child td { border-bottom: 0; }
+.pb-table .num { text-align: right; }
+.pb-table td.why { white-space: normal; min-width: 220px; color: var(--color-fg-muted); line-height: 1.4; }
+.pb-table td.stk { font-weight: var(--cds-font-weight-medium); }
+.pb-bar { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; width: 100%; }
+.pb-bar i { display: inline-block; height: 6px; border-radius: 3px; opacity: .75; }
+@container (max-width: 640px) { .pb-table .nw { display: none; } }
+.pb-plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); }
+.pb-pc { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md, 14px); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pb-pc-top { display: flex; align-items: baseline; gap: 8px; }
+.pb-pc-no { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pb-pc-stk { font-weight: var(--cds-font-weight-medium); }
+.pb-pc-top .pb-pill { margin-left: auto; }
+.pb-pc-big { font-family: var(--font-anthropic-serif); font-size: calc(var(--cds-font-size-title) * .8); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pb-pc-sm { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.pb-pc-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-fg-muted); margin: 2px 0 0; }
+.pb-pc-txt { font-size: var(--cds-font-size-caption); line-height: 1.45; margin: 0; }
+.pb-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-sm) 0; margin: 0; }
+
+.pb-toolbar { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; margin-bottom: var(--cds-gap-md); }
+.pb-jday { margin-top: var(--cds-gap-md); }
+.pb-jday:first-child { margin-top: 0; }
+.pb-jdate { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 4px 0; border-bottom: 1px solid var(--color-border-line); }
+.pb-jrow { border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); }
+.pb-jrow > summary, .pb-jrow > .pb-jline { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; cursor: pointer; list-style: none; }
+.pb-jrow > .pb-jline { cursor: default; }
+.pb-jrow > summary::-webkit-details-marker { display: none; }
+.pb-jrow > summary::after { content: "›"; margin-left: auto; padding-left: 8px; color: var(--color-fg-muted); }
+.pb-jrow[open] > summary::after { content: "⌄"; }
+.pb-jtype { flex: 0 0 64px; }
+.pb-jstock { font-weight: var(--cds-font-weight-medium); flex: 0 0 auto; }
+.pb-jtext { color: var(--color-fg-muted); line-height: 1.45; min-width: 0; font-variant-numeric: tabular-nums; }
+.pb-jdetail { margin: 0 0 8px 74px; color: var(--color-fg); line-height: 1.5; font-size: var(--cds-font-size-caption); }
+@media (max-width: 520px) { .pb-jdetail { margin-left: 0; } .pb-jtype { flex-basis: auto; } }
+
+.pb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm); align-items: end; margin-bottom: var(--cds-gap-md); }
+.pb-form label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.pb-form .wide { grid-column: 1 / -1; }
+.pb-form input, .pb-form textarea { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; }
+.pb-form textarea { min-height: 64px; resize: vertical; }
+.pb-btn { font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 14px; }
+.pb-btn:hover { border-color: var(--color-fg-muted); }
+.pb-btn.sm { padding: 1px 8px; margin-left: 8px; }
+.pb-note { border-top: 1px solid var(--color-border-line); padding: 8px 0; font-size: var(--cds-font-size-caption); }
+.pb-note p { margin: 4px 0 0; white-space: pre-wrap; line-height: 1.5; font-size: var(--cds-font-size-body); }
+
+.pb-rules ol, .pb-rules ul { margin: 4px 0 var(--cds-gap-md); padding-left: 1.3em; line-height: 1.5; font-size: var(--cds-font-size-caption); }
+.pb-rules li { margin: 4px 0; }
+.pb-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); align-items: start; }
+.pb-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+.pb-foot summary { cursor: pointer; }
+
+@media print {
+  .pb-tabs, .pb-toolbar, .pb-form, .pb-btn { display: none !important; }
+  .pb-panel + .pb-panel { break-before: page; }
+}
+</style>
+
+<div class="pb">
+  <header class="pb-head" id="overview-head">
+    <p class="pb-eyebrow">Paper trading · Strategy B, 4-stock version</p>
+    <h1 class="pb-title">4-stock B paper account</h1>
+    <p class="pb-lede">Started <b data-draw="start" data-source="account" data-field="start_date" data-row="0">—</b> with <b data-draw="capital" data-source="account" data-field="capital" data-row="0">—</b>. Now worth <b data-draw="value" data-source="account" data-field="value" data-row="0">—</b> (<b data-draw="pnlpct" data-source="account" data-field="pnl_pct" data-row="0">—</b>) against <b data-draw="niftyret" data-source="account" data-field="nifty500_return_pct" data-row="0">—</b> for the Nifty 500. Prices as of the <b data-draw="asof" data-source="account" data-field="as_of" data-row="0">—</b> close.</p>
+  </header>
+
+  <nav class="pb-tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="pb-tab" role="tab" type="button" data-tab="portfolio" aria-selected="true">Portfolio</button>
+    <button class="pb-tab" role="tab" type="button" data-tab="journal" aria-selected="false">Journal</button>
+    <button class="pb-tab" role="tab" type="button" data-tab="trades" aria-selected="false">Closed trades</button>
+    <button class="pb-tab" role="tab" type="button" data-tab="plan" aria-selected="false">Plan &amp; rules</button>
+  </nav>
+
+  <section class="pb-panel" id="portfolio" data-panel="portfolio" role="tabpanel">
+    <div class="pb-kpis">
+      <div class="pb-card" id="kpi-value" data-embeddable>
+        <p class="pb-k">Account value</p>
+        <div class="pb-v dash-skeleton" data-draw="k_value" data-source="account" data-field="value" data-row="0">—</div>
+        <p class="pb-n">Started at <span data-draw="k_capital" data-source="account" data-field="capital" data-row="0">—</span></p>
+      </div>
+      <div class="pb-card" id="kpi-pnl" data-embeddable>
+        <p class="pb-k">Profit / loss</p>
+        <div class="pb-v dash-skeleton" data-draw="k_pnl" data-source="account" data-field="pnl_rs" data-row="0">—</div>
+        <p class="pb-n"><span data-draw="k_pnlpct" data-source="account" data-field="pnl_pct" data-row="0">—</span> after costs</p>
+      </div>
+      <div class="pb-card" id="kpi-cagr" data-embeddable>
+        <p class="pb-k">CAGR</p>
+        <div class="pb-v dash-skeleton" data-draw="k_cagr" data-source="account" data-field="cagr_pct" data-row="0">—</div>
+        <p class="pb-n">Shown from day 30 · day <span data-draw="k_days" data-source="account" data-field="days_live" data-row="0">—</span></p>
+      </div>
+      <div class="pb-card" id="kpi-vs" data-embeddable>
+        <p class="pb-k">vs Nifty 500</p>
+        <div class="pb-v dash-skeleton" data-draw="k_vs" data-source="account" data-field="vs_nifty_pp" data-row="0">—</div>
+        <p class="pb-n">Index <span data-draw="k_nifty" data-source="account" data-field="nifty500_return_pct" data-row="0">—</span> since start</p>
+      </div>
+    </div>
+
+    <div class="pb-facts">
+      <div class="pb-card" id="rule-status" data-embeddable>
+        <h2>What the rules say now</h2>
+        <dl class="pb-dl">
+          <dt>Market filter</dt><dd><span class="pb-pill" data-draw="s_filter" data-source="account" data-field="market_filter" data-row="0">—</span></dd>
+          <dt>Nifty 500 vs 200-DMA</dt><dd><span data-draw="s_gap" data-source="account" data-field="nifty_vs_200dma_pct" data-row="0">—</span></dd>
+          <dt>Next review</dt><dd><span data-draw="s_next" data-source="account" data-field="next_review" data-row="0">—</span> <span class="pb-sm">(<span data-draw="s_days" data-source="account" data-field="days_to_review" data-row="0">—</span> d)</span></dd>
+          <dt>Sell line (top 10%)</dt><dd>rank <span data-draw="s_cut" data-source="account" data-field="cutoff_rank" data-row="0">—</span> <span class="pb-sm">of <span data-draw="s_univ" data-source="account" data-field="universe" data-row="0">—</span></span></dd>
+        </dl>
+      </div>
+      <div class="pb-card" id="account-details" data-embeddable>
+        <h2>Account details</h2>
+        <dl class="pb-dl">
+          <dt>Cash</dt><dd><span data-draw="k_cash" data-source="account" data-field="cash" data-row="0">—</span></dd>
+          <dt>Invested</dt><dd><span data-draw="k_invpct" data-source="account" data-field="invested_pct" data-row="0">—</span></dd>
+          <dt>Held · orders waiting</dt><dd><span data-draw="k_hold" data-source="account" data-field="holdings" data-row="0">—</span> of 4 · <span data-draw="k_pending" data-source="account" data-field="pending_orders" data-row="0">—</span></dd>
+          <dt>Booked / open profit</dt><dd><span data-draw="k_real" data-source="account" data-field="realized_pnl_rs" data-row="0">—</span> / <span data-draw="k_unreal" data-source="account" data-field="unrealized_pnl_rs" data-row="0">—</span></dd>
+          <dt>Worst drop · costs paid</dt><dd><span data-draw="k_dd" data-source="account" data-field="max_drawdown_pct" data-row="0">—</span> · <span data-draw="k_costs" data-source="account" data-field="costs_paid_rs" data-row="0">—</span></dd>
+          <dt>Win rate</dt><dd><span data-draw="k_win" data-source="account" data-field="win_rate_pct" data-row="0">—</span> <span class="pb-sm">of <span data-draw="k_closed" data-source="account" data-field="closed_trades" data-row="0">—</span></span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <section class="pb-card" id="plan4" data-embeddable>
+      <div class="pb-sec-head"><h2>Your 4 stocks: why bought, when they sell</h2><span class="pb-sec-meta">Best performer first</span></div>
+      <p class="pb-sub">Each stock is checked only at month-end closes. It is sold at the next open if it is no longer in the top 10% by 6-month return, or trades under ₹1 crore a day. No stop-loss, no target.</p>
+      <div class="pb-plan" data-draw="plan" data-source="plan"></div>
+      <p class="pb-wait" data-empty="plan" hidden>No stocks yet. Buys happen only when default B has new entries at a month-end review; see "If the review were today" below.</p>
+    </section>
+
+    <section class="pb-card" id="preview" data-embeddable>
+      <div class="pb-sec-head"><h2>If the review were today</h2></div>
+      <p class="pb-sub">The month-end rules run on the latest close, as a preview. Nothing is traded until the real month-end review, and this list changes every day.</p>
+      <div class="pb-tablewrap"><table class="pb-table" data-source="preview" data-row-key="stock">
+        <thead><tr><th data-field="action">Would</th><th data-field="stock">Stock</th><th class="num" data-field="rank">Rank</th><th class="num" data-field="six_month_return_pct">6m return</th><th class="num" data-field="pct_below_high">Off high</th><th data-field="why">Why</th></tr></thead>
+        <tbody data-draw="preview"></tbody>
+      </table></div>
+    </section>
+
+    <section class="pb-card" id="orders" data-embeddable>
+      <div class="pb-sec-head">
+        <h2>Orders for the next open</h2>
+        <span class="pb-sec-meta">About <b data-draw="orders_total" data-source="orders_total">—</b> to invest</span>
+      </div>
+      <p class="pb-sub">Whole shares sized at the last close; they fill at the next trading day's open, sells first. The full reasoning for each one is in the Journal tab.</p>
+      <div class="pb-tablewrap"><table class="pb-table" data-source="orders" data-row-key="stock">
+        <thead><tr><th data-field="action">Order</th><th data-field="stock">Stock</th><th class="num" data-field="shares">Shares</th><th class="num nw" data-field="ref_price">Close ₹</th><th class="num" data-field="est_amount">Amount ₹</th><th class="num" data-field="rank">Rank</th><th class="num" data-field="six_month_return_pct">6m return</th><th class="num" data-field="pct_below_high">Off high</th></tr></thead>
+        <tbody data-draw="orders"></tbody>
+      </table></div>
+      <p class="pb-empty" data-empty="orders" hidden>No orders waiting. New ones are placed at the month-end review.</p>
+    </section>
+
+    <section class="pb-card" id="holdings" data-embeddable>
+      <div class="pb-sec-head"><h2>Holdings</h2></div>
+      <p class="pb-sub">Valued at the latest close. A holding ranked below the sell line at a month-end close is sold at the next open; "Near line" means it is in the bottom quarter of the top 10%.</p>
+      <div class="pb-tablewrap"><table class="pb-table" data-source="holdings" data-row-key="stock">
+        <thead><tr><th data-field="stock">Stock</th><th class="num" data-field="shares">Shares</th><th class="num nw" data-field="buy_price">Buy ₹</th><th class="num nw" data-field="last_price">Last ₹</th><th class="num" data-field="value">Value ₹</th><th class="num nw" data-field="weight_pct">Weight</th><th class="num" data-field="pnl_rs">P&amp;L ₹</th><th class="num" data-field="pnl_pct">P&amp;L %</th><th class="num" data-field="rank_now">Rank now</th><th data-field="status">Status</th><th data-field="reason_bought">Reason bought</th></tr></thead>
+        <tbody data-draw="holdings"></tbody>
+      </table></div>
+      <p class="pb-wait" data-empty="holdings" hidden>No positions yet. The first review is on the 31 Dec 2026 close; buys fill at the next open and appear here after that day's update.</p>
+    </section>
+
+    <section class="pb-card" id="performance" data-embeddable>
+      <div class="pb-sec-head"><h2>Account value vs Nifty 500</h2></div>
+      <p class="pb-sub">Value at each close after costs; the Nifty 500 line is the same starting money in the index.</p>
+      <div class="pb-chartbox" data-draw="equity" data-source="equity" role="img" aria-label="Line chart of the paper account's value and the Nifty 500 since the start"></div>
+      <div class="pb-legend"><span><i data-draw="leg0"></i>4-stock account</span><span><i data-draw="leg1"></i>Nifty 500</span></div>
+    </section>
+  </section>
+
+  <section class="pb-panel" id="journal" data-panel="journal" role="tabpanel" hidden>
+    <section class="pb-card" id="trade-journal" data-embeddable>
+      <div class="pb-sec-head"><h2>Trading journal</h2></div>
+      <p class="pb-sub">Every review, order, fill and skip, with the rule behind it. Tap a row for the full reason to buy or sell.</p>
+      <div class="pb-toolbar">
+        <select class="dash-select" id="journal-type" aria-label="Show journal entries of type">
+          <option value="">All entries</option>
+          <option value="BUY">Buys filled</option>
+          <option value="SELL">Sells filled</option>
+          <option value="ORDER">Orders placed</option>
+          <option value="REVIEW">Reviews</option>
+          <option value="HOLD">Holds</option>
+          <option value="SKIP">Skipped</option>
+          <option value="NOTE">Notes</option>
+        </select>
+      </div>
+      <div data-draw="journal" data-source="journal"></div>
+    </section>
+
+    <section class="pb-card" id="my-notes" data-embeddable>
+      <div class="pb-sec-head"><h2>My notes</h2></div>
+      <p class="pb-sub">How a decision felt, what you were tempted to do, lessons. Only you see these; they don't change the account.</p>
+      <form class="pb-form" id="note-form">
+        <label>Date<input type="date" id="note-date" required></label>
+        <label>Stock (optional)<input type="text" id="note-stock" maxlength="20" placeholder="e.g. CUPID"></label>
+        <label class="wide">Note<textarea id="note-text" maxlength="2000" required placeholder="e.g. Wanted to sell after a −8% day; stuck to the rules."></textarea></label>
+        <div><button class="pb-btn" type="submit">Save note</button></div>
+      </form>
+      <p class="pb-empty" id="note-unsaved" hidden>That note wasn't saved. Try again.</p>
+      <div data-draw="notes" data-source="notes"></div>
+    </section>
+  </section>
+
+  <section class="pb-panel" id="trades" data-panel="trades" role="tabpanel" hidden>
+    <section class="pb-card" id="closed" data-embeddable>
+      <div class="pb-sec-head"><h2>Closed trades</h2></div>
+      <p class="pb-sub">Finished trades after costs, with the reason to buy and the reason to sell.</p>
+      <div class="pb-tablewrap"><table class="pb-table" data-source="closed" data-row-key="stock,sell_date">
+        <thead><tr><th data-field="stock">Stock</th><th data-field="buy_date">Bought</th><th class="num" data-field="buy_price">Buy ₹</th><th data-field="sell_date">Sold</th><th class="num" data-field="sell_price">Sell ₹</th><th class="num" data-field="days_held">Days</th><th class="num" data-field="pnl">P&amp;L ₹</th><th class="num" data-field="ret_pct">Return</th><th data-field="reason_bought">Reason bought</th><th data-field="reason_sold">Reason sold</th></tr></thead>
+        <tbody data-draw="closed"></tbody>
+      </table></div>
+      <p class="pb-wait" data-empty="closed" hidden>No closed trades yet. A stock is held until it drops out of the top 10% at a month-end, typically about 3 months.</p>
+    </section>
+  </section>
+
+  <section class="pb-panel" id="plan" data-panel="plan" role="tabpanel" hidden>
+    <div class="pb-two">
+      <section class="pb-card pb-rules" id="rules" data-embeddable>
+        <h2>Every month-end, after the close</h2>
+        <ol>
+          <li><b>First</b> the default B account runs its own month-end review.</li>
+          <li><b>Sell</b> any holding here that is no longer in the top 10% by 6-month return (or no longer liquid / in the index): B's sell rule.</li>
+          <li><b>Buy</b> only the stocks B newly buys at that review, best-ranked first: at most 4, and only while this account holds fewer than 4.</li>
+          <li><b>Size</b> each at ¼ of this account's value (₹2.5 lakh at the start, then it compounds), or the cash left if less.</li>
+          <li><b>One</b> new entry means one buy; none means no buy, and the money waits in cash.</li>
+          <li><b>Trade</b> at the next open, then do nothing until next month-end.</li>
+        </ol>
+        <h2>Never</h2>
+        <ul>
+          <li>No stop-loss, no profit target: all 1,684 target/stop rules tested did worse than B's sell rule.</li>
+          <li>Don't trim winners or top up losers.</li>
+          <li>Don't skip a signal: a few big winners make most of the profit.</li>
+        </ul>
+      </section>
+      <section class="pb-card" id="expectations" data-embeddable>
+        <h2>What the backtest says to expect</h2>
+        <div class="pb-tablewrap"><table class="pb-table" data-source="backtest_reference" data-row-key="metric">
+          <thead><tr><th data-field="metric">Measure</th><th data-field="value">Backtest</th><th data-field="note">Note</th></tr></thead>
+          <tbody data-draw="expect"></tbody>
+        </table></div>
+      </section>
+    </div>
+    <div class="pb-two">
+      <section class="pb-card" id="watchlist" data-embeddable>
+        <h2>New entries not bought</h2>
+        <p class="pb-sub">B's new entries at the last review that this account had no slot or cash for.</p>
+        <div class="pb-tablewrap"><table class="pb-table" data-source="watchlist" data-row-key="stock">
+          <thead><tr><th data-field="stock">Stock</th><th class="num" data-field="rank">Rank</th><th class="num" data-field="six_month_return">6-month</th><th class="num" data-field="pct_below_high">Below high</th></tr></thead>
+          <tbody data-draw="watchlist"></tbody>
+        </table></div>
+      </section>
+      <section class="pb-card" id="calendar" data-embeddable>
+        <h2>Review calendar</h2>
+        <p class="pb-sub">Last weekday of each month; if NSE is shut, use the last trading day.</p>
+        <div class="pb-tablewrap"><table class="pb-table" data-source="calendar" data-row-key="month">
+          <thead><tr><th data-field="month">Month</th><th data-field="review_after_close">Review</th><th data-field="trade_at_open">Trade at open</th><th data-field="status">Status</th></tr></thead>
+          <tbody data-draw="calendar"></tbody>
+        </table></div>
+      </section>
+    </div>
+  </section>
+
+  <details class="pb-foot" id="about">
+    <summary>How this account works</summary>
+    <p>Paper money only: no real orders are placed. After each trading day's close the account is updated: waiting orders fill at that day's open price, the account is valued at the close, and the month-end rules run when a month ends. Costs are 0.25% per side (brokerage, STT, charges, slippage). Prices are Yahoo Finance daily data. This account follows the default B account's new entries and never changes it. It starts with ₹10 lakh in cash at the 31 Dec 2026 review. With only 4 stocks, each holding is a quarter of the money, so expect much bigger swings than default B. CAGR annualises the return since the start, so it stays blank for 30 days and is unreliable for months after.</p>
+  </details>
+</div>
+
+<script>
+window.PB = (function () {
+  const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+  const inr2 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  const num = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
+  const blank = (v) => v == null || v === '';
+  const sign = (v) => (+v > 0 ? '+' : +v < 0 ? '−' : '');
+  const rs = (v) => (blank(v) ? '—' : inr.format(+v));
+  const srs = (v) => (blank(v) ? '—' : sign(v) + inr.format(Math.abs(+v)));
+  const lakh = (v) => (blank(v) ? '—' : '₹' + (Math.abs(+v) >= 1e7 ? num.format(+v / 1e7) + ' Cr' : num.format(+v / 1e5) + 'L'));
+  const px = (v) => (blank(v) ? '—' : inr2.format(+v));
+  const pct = (v) => (blank(v) ? '—' : sign(v) + num.format(Math.abs(+v)) + '%');
+  const upct = (v) => (blank(v) ? '—' : num.format(+v) + '%');
+  const pp = (v) => (blank(v) ? '—' : sign(v) + num.format(Math.abs(+v)) + ' pp');
+  const dfmt = d3.utcFormat('%-d %b %Y');
+  const day = (s) => (s ? dfmt(new Date(String(s).slice(0, 10) + 'T00:00:00Z')) : '—');
+  const tone = (el, v) => { el.style.color = blank(v) || +v === 0 ? '' : +v > 0 ? 'var(--color-ok)' : 'var(--color-bad)'; };
+  const TYPE_TONE = { BUY: 'var(--color-ok)', SELL: 'var(--color-bad)', ORDER: 'var(--color-fg)', REVIEW: 'var(--color-fg-muted)', HOLD: 'var(--color-fg-muted)', SKIP: 'var(--color-warn)', NOTE: 'var(--color-fg-muted)', START: 'var(--color-fg-muted)' };
+  function pill(text, color) { const s = document.createElement('span'); s.className = 'pb-pill'; s.textContent = text; s.style.color = color; return s; }
+  function acct() { const r = dash.data('account'); return { r, a: r.status === 'ok' && r.data.length ? r.data[0] : null }; }
+  function field(name, f, colorBy) {
+    dash.draw(name, (el) => {
+      const { r, a } = acct();
+      if (r.status !== 'loading') el.classList.remove('dash-skeleton');
+      el.textContent = a ? f(a) : '—';
+      if (colorBy) tone(el, a ? colorBy(a) : null);
+    });
+  }
+  function td(content, cls) {
+    const c = document.createElement('td');
+    if (content instanceof Node) c.appendChild(content); else c.textContent = content;
+    if (cls) c.className = cls;
+    return c;
+  }
+  function empties(key, show) { document.querySelectorAll(`[data-empty="${key}"]`).forEach((p) => { p.hidden = !show; }); }
+  function table(name, id, cols, emptyKey) {
+    dash.draw(name, (tb) => {
+      const r = dash.data(id);
+      const rows = r.status === 'ok' ? r.data : [];
+      const maxes = {};
+      cols.forEach(([f, , , opt]) => { if (opt && opt.bar) maxes[f] = d3.max(rows, (d) => Math.abs(+d[f] || 0)) || 1; });
+      tb.replaceChildren(...rows.map((row) => {
+        const tr = document.createElement('tr');
+        cols.forEach(([f, fmt, cls, opt]) => {
+          const v = row[f];
+          const c = td(fmt ? fmt(v, row) : (blank(v) ? '—' : String(v)), cls);
+          if (opt && opt.tone) tone(c, v);
+          if (opt && opt.bar && !blank(v)) {
+            const w = document.createElement('span'); w.className = 'pb-bar';
+            const i = document.createElement('i'); i.style.width = Math.max(2, 32 * Math.abs(+v) / maxes[f]) + 'px'; i.style.background = dash.colors[0];
+            const t = document.createElement('span'); t.textContent = c.textContent;
+            w.append(i, t); c.replaceChildren(w);
+          }
+          tr.appendChild(c);
+        });
+        return tr;
+      }));
+      if (r.status === 'error') { const tr = document.createElement('tr'); tr.appendChild(td('This table failed to load.')); tb.replaceChildren(tr); }
+      const none = r.status === 'ok' && rows.length === 0;
+      if (emptyKey) {
+        empties(emptyKey, none);
+        const wrap = tb.closest('.pb-tablewrap');
+        if (wrap) wrap.style.display = none ? 'none' : '';
+      }
+    });
+  }
+  return { rs, srs, lakh, px, pct, upct, pp, day, tone, pill, field, table, num, TYPE_TONE, blank, empties };
+})();
+</script>
+
+<script>
+(function () {
+  const names = ['portfolio', 'journal', 'trades', 'plan'];
+  function show(name) {
+    document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+    document.querySelectorAll('.pb-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  }
+  document.querySelectorAll('.pb-tab').forEach((b) => b.addEventListener('click', () => { show(b.dataset.tab); dash.setLink(b.dataset.tab); }));
+  const h = (location.hash || '').slice(1);
+  if (names.includes(h)) show(h);
+  let before = null;
+  window.addEventListener('beforeprint', () => {
+    if (before === null) before = [...document.querySelectorAll('[data-panel]')].map((p) => p.hidden);
+    document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = false; });
+  });
+  window.addEventListener('afterprint', () => {
+    if (before) document.querySelectorAll('[data-panel]').forEach((p, i) => { p.hidden = before[i]; });
+    before = null;
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const { rs, srs, lakh, pct, upct, pp, day, field, num } = window.PB;
+  field('start', (a) => day(a.start_date));
+  field('capital', (a) => rs(a.capital));
+  field('value', (a) => rs(a.value));
+  field('pnlpct', (a) => pct(a.pnl_pct), (a) => a.pnl_pct);
+  field('niftyret', (a) => pct(a.nifty500_return_pct));
+  field('asof', (a) => day(a.as_of));
+  field('k_value', (a) => rs(a.value));
+  field('k_capital', (a) => rs(a.capital));
+  field('k_pnl', (a) => srs(a.pnl_rs), (a) => a.pnl_rs);
+  field('k_pnlpct', (a) => pct(a.pnl_pct), (a) => a.pnl_pct);
+  field('k_cagr', (a) => (a.cagr_pct == null ? 'Day 30+' : pct(a.cagr_pct)), (a) => a.cagr_pct);
+  field('k_days', (a) => String(a.days_live));
+  field('k_vs', (a) => pp(a.vs_nifty_pp), (a) => a.vs_nifty_pp);
+  field('k_nifty', (a) => pct(a.nifty500_return_pct));
+  field('k_cash', (a) => rs(a.cash));
+  field('k_invpct', (a) => upct(a.invested_pct));
+  field('k_hold', (a) => String(a.holdings));
+  field('k_pending', (a) => String(a.pending_orders));
+  field('k_real', (a) => srs(a.realized_pnl_rs), (a) => a.realized_pnl_rs);
+  field('k_unreal', (a) => srs(a.unrealized_pnl_rs), (a) => a.unrealized_pnl_rs);
+  field('k_dd', (a) => pct(a.max_drawdown_pct), (a) => (a.max_drawdown_pct < -0.0001 ? -1 : 0));
+  field('k_costs', (a) => rs(a.costs_paid_rs));
+  field('k_win', (a) => (a.win_rate_pct == null ? 'none yet' : upct(a.win_rate_pct)));
+  field('k_closed', (a) => String(a.closed_trades));
+  field('s_filter', (a) => (a.market_filter === 'ON' ? 'ON' : 'OFF'), (a) => (a.market_filter === 'ON' ? 1 : -1));
+  field('s_gap', (a) => pct(a.nifty_vs_200dma_pct), (a) => a.nifty_vs_200dma_pct);
+  field('s_next', (a) => (a.next_review ? day(a.next_review) : '—'));
+  field('s_days', (a) => (a.days_to_review == null ? '—' : String(a.days_to_review)));
+  field('s_cut', (a) => '#' + a.cutoff_rank);
+  field('s_univ', (a) => String(a.universe));
+
+  dash.calc('orders_total', {
+    inputs: ['orders'],
+    title: 'Amount the waiting orders invest',
+    description: 'Sum of shares × last close for the waiting buy orders.',
+    fn: (orders) => orders.filter((o) => o.action === 'BUY').reduce((s, o) => s + (+o.est_amount || 0), 0),
+  });
+  dash.draw('orders_total', (el) => {
+    const r = dash.data('orders_total');
+    el.textContent = r.status === 'ok' && r.data != null ? lakh(r.data) : '—';
+  });
+})();
+</script>
+
+<script>
+(function () {
+  const { rs, srs, px, pct, upct, day, table, pill, TYPE_TONE } = window.PB;
+  const typeCell = (v) => pill(v, TYPE_TONE[v] || 'var(--color-fg)');
+  table('orders', 'orders', [['action', typeCell], ['stock', null, 'stk'], ['shares', null, 'num'], ['ref_price', px, 'num nw'], ['est_amount', rs, 'num'],
+    ['rank', (v) => (v == null ? '—' : '#' + v), 'num'], ['six_month_return_pct', pct, 'num', { bar: true }], ['pct_below_high', upct, 'num']], 'orders');
+  const statusTone = (s) => (/^Safe/.test(s) ? 'var(--color-ok)' : /^Near/.test(s) ? 'var(--color-warn)' : 'var(--color-bad)');
+  table('holdings', 'holdings', [['stock', null, 'stk'], ['shares', null, 'num'], ['buy_price', px, 'num nw'], ['last_price', px, 'num nw'], ['value', rs, 'num'],
+    ['weight_pct', upct, 'num nw'], ['pnl_rs', srs, 'num', { tone: true }], ['pnl_pct', pct, 'num', { tone: true }],
+    ['rank_now', (v, r) => (v == null ? '—' : `#${v} / #${r.cutoff}`), 'num'], ['status', (v) => pill(String(v).replace(': sell at month-end', ''), statusTone(String(v)))], ['reason_bought', null, 'why']], 'holdings');
+  const ACT_TONE = { BUY: 'var(--color-ok)', SELL: 'var(--color-bad)', 'NO SLOT': 'var(--color-warn)', NONE: 'var(--color-fg-muted)' };
+  table('preview', 'preview', [['action', (v) => pill(v === 'NONE' ? 'Nothing' : v, ACT_TONE[v] || 'var(--color-fg)')], ['stock', null, 'stk'],
+    ['rank', (v) => (v == null ? '—' : '#' + v), 'num'], ['six_month_return_pct', pct, 'num'], ['pct_below_high', upct, 'num'], ['why', null, 'why']]);
+  dash.draw('plan', (box) => {
+    const r = dash.data('plan');
+    const rows = r.status === 'ok' ? r.data : [];
+    if (r.status !== 'loading') window.PB.empties('plan', r.status === 'ok' && rows.length === 0);
+    const mk = (tag, cls, text, field, k) => {
+      const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text;
+      if (field) { e.dataset.source = 'plan'; e.dataset.field = field; e.dataset.row = String(k); }
+      return e;
+    };
+    box.replaceChildren(...rows.map((x, k) => {
+      const c = mk('article', 'pb-pc');
+      const top = mk('div', 'pb-pc-top');
+      top.append(mk('span', 'pb-pc-no', '#' + x.performer, 'performer', k), mk('span', 'pb-pc-stk', x.stock, 'stock', k),
+        pill(x.status, x.status === 'Safe' ? 'var(--color-ok)' : x.status === 'Near the line' ? 'var(--color-warn)' : 'var(--color-bad)'));
+      const big = mk('div', 'pb-pc-big', pct(x.pnl_pct), 'pnl_pct', k); window.PB.tone(big, x.pnl_pct);
+      const sm = mk('div', 'pb-pc-sm');
+      sm.append(mk('span', null, srs(x.pnl_rs), 'pnl_rs', k), document.createTextNode(' · worth '), mk('span', null, rs(x.value), 'value', k),
+        document.createTextNode(' · '), mk('span', null, String(x.days_held), 'days_held', k), document.createTextNode(+x.days_held === 1 ? ' day held' : ' days held'));
+      const bought = mk('p', 'pb-pc-txt');
+      bought.append(mk('span', null, day(x.buy_date), 'buy_date', k), document.createTextNode(' at ₹'), mk('span', null, px(x.buy_price), 'buy_price', k),
+        document.createTextNode('. '), mk('span', null, x.why_bought, 'why_bought', k));
+      c.append(top, big, sm, mk('p', 'pb-pc-lbl', 'Bought'), bought, mk('p', 'pb-pc-lbl', 'Sells when'), mk('p', 'pb-pc-txt', x.sell_plan, 'sell_plan', k));
+      return c;
+    }));
+  });
+  table('closed', 'closed', [['stock', null, 'stk'], ['buy_date', day], ['buy_price', px, 'num'], ['sell_date', day], ['sell_price', px, 'num'], ['days_held', null, 'num'],
+    ['pnl', srs, 'num', { tone: true }], ['ret_pct', pct, 'num', { tone: true }], ['reason_bought', null, 'why'], ['reason_sold', null, 'why']], 'closed');
+  table('watchlist', 'watchlist', [['stock', null, 'stk'], ['rank', (v) => '#' + v, 'num'], ['six_month_return', (v) => pct(100 * v), 'num'], ['pct_below_high', upct, 'num']]);
+  table('calendar', 'calendar', [['month'], ['review_after_close', day], ['trade_at_open', day], ['status', (v) => pill(v, v === 'Done' ? 'var(--color-ok)' : 'var(--color-fg-muted)')]]);
+  table('expect', 'backtest_reference', [['metric'], ['value'], ['note', null, 'why']]);
+
+  function summary(e) {
+    const sh = e.shares == null ? '' : `${e.shares} sh`;
+    if (e.type === 'ORDER') return `${/^SELL/.test(e.detail) ? 'Sell' : 'Buy'} order · ${sh} · last close ₹${px(e.price)}`;
+    if (e.type === 'BUY') return `Bought ${sh} at ₹${px(e.price)} · ${rs(e.amount)}`;
+    if (e.type === 'SELL') return `Sold ${sh} at ₹${px(e.price)} · P&L ${srs(e.pnl)}`;
+    return null;
+  }
+  dash.draw('journal', (el) => {
+    const r = dash.data('journal');
+    el.replaceChildren();
+    if (r.status !== 'ok') { el.textContent = r.status === 'error' ? 'The journal failed to load.' : '—'; return; }
+    const sel = document.getElementById('journal-type');
+    const want = sel ? sel.value : '';
+    const rows = r.data.filter((e) => !want || e.type === want)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || (+a.id) - (+b.id));
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'pb-empty'; p.textContent = 'No entries of this type yet.'; el.appendChild(p); return; }
+    d3.groups(rows, (e) => e.date).forEach(([date, items]) => {
+      const g = document.createElement('div'); g.className = 'pb-jday';
+      const h = document.createElement('div'); h.className = 'pb-jdate'; h.textContent = day(date);
+      g.appendChild(h);
+      items.forEach((e) => {
+        const short = summary(e);
+        const row = document.createElement(short ? 'details' : 'div'); row.className = 'pb-jrow';
+        const line = document.createElement(short ? 'summary' : 'div'); if (!short) line.className = 'pb-jline';
+        const t = document.createElement('span'); t.className = 'pb-jtype'; t.appendChild(pill(e.type, TYPE_TONE[e.type] || 'var(--color-fg)'));
+        line.appendChild(t);
+        if (e.stock) { const s = document.createElement('span'); s.className = 'pb-jstock'; s.textContent = e.stock; line.appendChild(s); }
+        const x = document.createElement('span'); x.className = 'pb-jtext'; x.textContent = short || e.detail;
+        line.appendChild(x);
+        row.appendChild(line);
+        if (short) { const d = document.createElement('p'); d.className = 'pb-jdetail'; d.textContent = e.detail; row.appendChild(d); }
+        g.appendChild(row);
+      });
+      el.appendChild(g);
+    });
+  });
+  document.querySelectorAll('#journal-type').forEach((s) => s.addEventListener('change', () => dash.draw('journal')));
+})();
+</script>
+
+<script>
+(function () {
+  const { rs, day } = window.PB;
+  dash.draw('leg0', (el) => { el.style.background = dash.colors[0]; });
+  dash.draw('leg1', (el) => { el.style.background = dash.colors[1]; });
+  dash.draw('equity', (box) => {
+    const r = dash.data('equity');
+    box.replaceChildren();
+    box.style.minHeight = '';
+    if (r.status !== 'ok') { box.textContent = r.status === 'error' ? 'The chart failed to load.' : '—'; return; }
+    const rows = r.data.map((d) => ({ date: new Date(d.date + 'T00:00:00Z'), value: +d.value, nifty: +d.nifty500 }));
+    if (rows.length < 2) {
+      box.style.minHeight = '0';
+      const w = document.createElement('div'); w.className = 'pb-wait';
+      w.textContent = 'The line starts after the first trading day closes. Starting value: ' + (rows.length ? rs(rows[0].value) : '—') + '.';
+      box.appendChild(w);
+      return;
+    }
+    const W = box.clientWidth || 600, H = 220, m = { t: 10, r: 12, b: 26, l: 12 };
+    const vals = rows.flatMap((d) => [d.value, d.nifty]);
+    let lo = d3.min(vals), hi = d3.max(vals);
+    const pad = Math.max((hi - lo) * 0.12, hi * 0.005); lo -= pad; hi += pad;
+    const y = d3.scaleLinear().domain([lo, hi]).nice(4);
+    const svg = d3.select(box).append('svg').attr('height', H).attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'Account value and Nifty 500 since the start');
+    const gy = svg.append('g').attr('class', 'axis');
+    const yAxis = d3.axisLeft(y).ticks(4).tickFormat((v) => '₹' + (v / 1e5).toFixed(1) + 'L').tickSize(0);
+    gy.call(yAxis); gy.select('.domain').remove();
+    let lw = 0; gy.selectAll('text').each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    m.l = lw + 12; gy.attr('transform', `translate(${m.l - 6},0)`);
+    y.range([H - m.b, m.t]); gy.call(yAxis); gy.select('.domain').remove();
+    const x = d3.scaleUtc().domain(d3.extent(rows, (d) => d.date)).range([m.l, W - m.r]);
+    svg.insert('g', ':first-child').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+    const gx = svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor((W - m.l) / 90))).tickFormat(d3.utcFormat('%-d %b')).tickSizeOuter(0));
+    gx.select('.domain').style('stroke', 'var(--cds-chart-axis)'); gx.selectAll('line').style('stroke', 'var(--cds-chart-axis)');
+    [['nifty', 1], ['value', 0]].forEach(([k, ci]) => {
+      svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[ci]).attr('stroke-width', 2)
+        .attr('d', d3.line().x((d) => x(d.date)).y((d) => y(d[k])));
+    });
+    const tip = d3.select(box).append('div').attr('class', 'pb-tip').style('display', 'none');
+    const rule = svg.append('line').attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('display', 'none');
+    const dots = [0, 1].map((ci) => svg.append('circle').attr('r', 3.5).style('fill', dash.colors[ci]).style('display', 'none'));
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [mx] = d3.pointer(ev);
+        const d = rows[d3.bisector((q) => q.date).center(rows, x.invert(mx))];
+        rule.style('display', null).attr('x1', x(d.date)).attr('x2', x(d.date));
+        dots[0].style('display', null).attr('cx', x(d.date)).attr('cy', y(d.value));
+        dots[1].style('display', null).attr('cx', x(d.date)).attr('cy', y(d.nifty));
+        tip.style('display', null).selectAll('*').remove();
+        tip.append('div').text(day(d.date.toISOString()));
+        tip.append('div').text('Account ' + rs(d.value));
+        tip.append('div').text('Nifty 500 ' + rs(d.nifty));
+        const tx = x(d.date) + 12;
+        tip.style('left', (tx + 160 > W ? x(d.date) - 172 : tx) + 'px').style('top', m.t + 'px');
+      })
+      .on('pointerleave', () => { tip.style('display', 'none'); rule.style('display', 'none'); dots.forEach((c) => c.style('display', 'none')); });
+  });
+})();
+</script>
+
+<script>
+(function () {
+  dash.draw('notes', (el) => {
+    const r = dash.data('notes');
+    el.replaceChildren();
+    if (r.status !== 'ok') { el.textContent = r.status === 'error' ? 'Your notes failed to load.' : ''; return; }
+    const rows = [...r.data].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.saved_at || '').localeCompare(String(a.saved_at || '')));
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'pb-empty'; p.textContent = 'No notes yet. Your first could be why you will follow tomorrow\'s orders exactly.'; el.appendChild(p); return; }
+    rows.forEach((n) => {
+      const d = document.createElement('div'); d.className = 'pb-note';
+      const head = document.createElement('div'); head.className = 'pb-k';
+      head.textContent = window.PB.day(n.date) + (n.stock ? ' · ' + n.stock : '');
+      const del = document.createElement('button'); del.className = 'pb-btn sm'; del.type = 'button'; del.textContent = 'Delete';
+      del.addEventListener('click', async () => {
+        try { const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]); await db.doc(`data/users/${await user.id()}/journal/notes/${n.id}`).delete(); } catch (e) { /* stays */ }
+      });
+      head.appendChild(del);
+      const p = document.createElement('p'); p.textContent = n.text || '';
+      d.append(head, p); el.appendChild(d);
+    });
+  });
+  document.querySelectorAll('#note-date').forEach((i) => { i.value = new Date().toISOString().slice(0, 10); });
+  document.querySelectorAll('#note-form').forEach((f) => f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const date = f.querySelector('#note-date'), stock = f.querySelector('#note-stock'), text = f.querySelector('#note-text');
+    if (!date || !text || !date.value || !date.validity.valid || !text.value.trim()) return;
+    let saved = true;
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      await db.collection(`data/users/${await user.id()}/journal/notes`).add({ date: date.value, stock: stock ? stock.value.trim().toUpperCase() : '', text: text.value.trim(), saved_at: new Date().toISOString() });
+    } catch (e) { saved = false; }
+    document.querySelectorAll('#note-unsaved').forEach((p) => { p.hidden = saved; });
+    if (saved) { text.value = ''; if (stock) stock.value = ''; }
+  }));
+})();
+</script>
+</div></body></html>
